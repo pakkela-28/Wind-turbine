@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Wind Power Prediction Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+/* BACKGROUND */
+
+body{
+background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+min-height:100vh;
+}
+
+/* HEADER */
+
+header{
+text-align:center;
+padding:40px;
+background:linear-gradient(90deg,#00c6ff,#0072ff);
+box-shadow:0 8px 30px rgba(0,0,0,0.4);
+}
+
+header h1{
+font-size:42px;
+letter-spacing:1px;
+font-weight:700;
+}
+
+header p{
+margin-top:8px;
+font-size:17px;
+opacity:.9;
+}
+
+/* MAIN CONTAINER */
+
+.container{
+padding:30px 60px;
+}
+
+/* CARDS GRID */
+
+.cards{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:25px;
+margin-bottom:35px;
+}
+
+/* GLASS CARD */
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(14px);
+border-radius:20px;
+padding:28px;
+text-align:center;
+border:1px solid rgba(255,255,255,0.15);
+transition:.35s;
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 15px 35px rgba(0,0,0,.35);
+}
+
+.card h3{
+font-size:18px;
+margin-bottom:10px;
+opacity:.9;
+}
+
+.card h2{
+font-size:36px;
+color:#00e5ff;
+}
+
+/* SECTION */
+
+.section{
+background:rgba(255,255,255,0.08);
+border-radius:20px;
+padding:30px;
+backdrop-filter:blur(15px);
+border:1px solid rgba(255,255,255,0.12);
+margin-bottom:35px;
+}
+
+.section-title{
+font-size:24px;
+text-align:center;
+margin-bottom:20px;
+font-weight:600;
+color:#00e5ff;
+}
+
+/* GRAPHS */
+
+.graphs{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:20px;
+}
+
+.graph-box{
+background:rgba(0,0,0,0.35);
+padding:15px;
+border-radius:15px;
+height:260px;
+}
+
+/* PREDICTION SECTION */
+
+.prediction-section{
+text-align:center;
+padding:40px;
+border-radius:20px;
+background:linear-gradient(135deg,#11998e,#38ef7d);
+color:white;
+box-shadow:0 15px 40px rgba(0,0,0,0.35);
+}
+
+.prediction-section h3{
+font-size:28px;
+margin-bottom:8px;
+}
+
+.prediction-section p{
+opacity:.9;
+margin-bottom:18px;
+}
+
+/* BUTTON */
+
+.big-btn{
+padding:16px 55px;
+font-size:18px;
+font-weight:600;
+border:none;
+border-radius:40px;
+cursor:pointer;
+background:white;
+color:#11998e;
+transition:.3s;
+}
+
+.big-btn:hover{
+transform:scale(1.08);
+box-shadow:0 8px 25px rgba(0,0,0,0.4);
+}
+
+/* FOOTER */
+
+footer{
+text-align:center;
+padding:15px;
+opacity:.8;
+font-size:14px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px){
+
+.cards{
+grid-template-columns:repeat(2,1fr);
+}
+
+.graphs{
+grid-template-columns:1fr;
+}
+
+.container{
+padding:20px;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🌬️ Wind Power Prediction Dashboard</h1>
+<p>Machine Learning Based Wind Turbine Performance Monitoring</p>
+</header>
+
+<div class="container">
+
+<div class="cards">
+
+<div class="card">
+<h3>KNN Model Accuracy</h3>
+<h2>89.40%</h2>
+</div>
+
+<div class="card">
+<h3>GBT Model Accuracy</h3>
+<h2>94.65%</h2>
+</div>
+
+<div class="card">
+<h3>Training Samples</h3>
+<h2>40,520</h2>
+</div>
+
+<div class="card">
+<h3>Testing Samples</h3>
+<h2>10,010</h2>
+</div>
+
+</div>
+
+
+<div class="section">
+
+<div class="section-title">
+📊 Model Comparison & Prediction Analysis
+</div>
+
+<div class="graphs">
+
+<div class="graph-box">
+<canvas id="accuracyChart"></canvas>
+</div>
+
+<div class="graph-box">
+<canvas id="powerChart"></canvas>
+</div>
+
+<div class="graph-box">
+<canvas id="residualChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+
+<div class="prediction-section">
+<p>Complete wind power forecasting results generated using the GBT model</p>
+<a href="/output">
+<button class="big-btn">View Prediction Output</button>
+</a>
+
+</div>
+
+</div>
+
+<footer>
+© 2026 Wind Power Prediction Project
+</footer>
+
+
+<script>
+
+/* Common axis styling so labels are visible on dark background */
+const axisStyle = {
+    ticks: {
+        color: "#ffffff",
+        font: { size: 12, weight: "bold" }
+    },
+    grid: {
+        color: "rgba(255,255,255,0.15)"
+    }
+};
+
+const titleStyle = {
+    color: "#ffffff",
+    font: { size: 18, weight: "bold" }
+};
+
+/* ACCURACY CHART */
+
+new Chart(document.getElementById("accuracyChart"), {
+    type:'bar',
+    data:{
+        labels:['KNN','GBT'],
+        datasets:[{
+            label:'Accuracy %',
+            data:[89.4,94.65],
+            backgroundColor:['#00e5ff','#00ff9d']
+        }]
+    },
+    options:{
+        plugins:{
+            legend:{display:false},
+            title:{display:true,text:'Accuracy Comparison',...titleStyle}
+        },
+        scales:{
+            x:axisStyle,
+            y:{...axisStyle,beginAtZero:true,max:100}
+        }
+    }
+});
+
+
+/* POWER PREDICTION CHART */
+
+const actual=[3200,3300,3100,3400,3500,3600,3450,3550,3700,3800];
+const predicted=[3160,3240,3080,3360,3470,3540,3420,3520,3680,3770];
+
+new Chart(document.getElementById("powerChart"),{
+type:'line',
+data:{
+labels:actual.map((_,i)=>i+1),
+datasets:[
+{label:'Actual Power',data:actual,borderColor:'#00e5ff',tension:0.3},
+{label:'Predicted Power',data:predicted,borderColor:'#00ff9d',tension:0.3}
+]
+},
+options:{
+plugins:{
+title:{display:true,text:'Actual vs Predicted Power Output',...titleStyle},
+legend:{labels:{color:"#ffffff"}}
+},
+scales:{
+x:{...axisStyle,title:{display:true,text:'Time Index',color:"#ffffff"}},
+y:{...axisStyle,title:{display:true,text:'Power (kW)',color:"#ffffff"}}
+}
+}
+});
+
+
+/* RESIDUAL ERROR CHART */
+
+new Chart(document.getElementById("residualChart"),{
+type:'line',
+data:{
+labels:actual.map((_,i)=>i+1),
+datasets:[{
+label:'Residual Error',
+data:actual.map((v,i)=>v-predicted[i]),
+borderColor:'#ff4d4d',
+fill:true
+}]
+},
+options:{
+plugins:{
+title:{display:true,text:'Residual Error Analysis',...titleStyle},
+legend:{labels:{color:"#ffffff"}}
+},
+scales:{
+x:{...axisStyle,title:{display:true,text:'Time Index',color:"#ffffff"}},
+y:{...axisStyle,title:{display:true,text:'Residual Error (kW)',color:"#ffffff"}}
+}
+}
+});
+
+</script>
+
+</body>
+</html>

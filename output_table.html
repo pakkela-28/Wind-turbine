@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Prediction Samples</title>
+<style>
+body { font-family:Lato, sans-serif; background:#F0F4F8; }
+.container { max-width:1000px; margin:40px auto; background:white; padding:25px; border-radius:12px; }
+table { width:100%; border-collapse:collapse; }
+th, td { padding:12px; border:1px solid #ddd; text-align:center; }
+th { background:#1e90ff; color:white; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>📊 Prediction Samples</h2>
+
+<table>
+<thead>
+<tr>
+<th>Active Power (kW)</th>
+<th>Predicted Power (kW)</th>
+<th>Condition</th>
+</tr>
+</thead>
+
+<tbody>
+{% for row in predictions_df.itertuples() %}
+<tr
+{% if row.Condition == 'Healthy' %} style="background:#d4edda"
+{% elif row.Condition == 'Warning' %} style="background:#fff3cd"
+{% else %} style="background:#f8d7da" {% endif %}>
+<td>{{ row.activepower }}</td>
+<td>{{ row.prediction }}</td>
+<td>{{ row.Condition }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+
+<br>
+<a href="/output">⬅ Back to Summary</a>
+</div>
+
+</body>
+</html>

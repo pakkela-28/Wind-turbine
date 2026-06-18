@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Twin Dashboard</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI',sans-serif;
+    background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+    color:white;
+    text-align:center;
+}
+
+/* Title */
+.title{
+    margin-top:40px;
+    font-size:32px;
+    font-weight:bold;
+}
+
+/* Layout container */
+.main-container{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:60px;
+    margin-top:30px;
+}
+
+/* Cards section */
+.dashboard{
+    width:60%;
+}
+
+/* Card container */
+.card-container{
+    display:flex;
+    justify-content:center;
+    gap:40px;
+    margin-top:30px;
+}
+
+/* Cards */
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:35px;
+    width:220px;
+    border-radius:15px;
+    box-shadow:0px 8px 25px rgba(0,0,0,0.3);
+}
+
+.card h3{
+    font-size:18px;
+    margin-bottom:15px;
+}
+
+.card p{
+    font-size:28px;
+    font-weight:bold;
+}
+
+/* Progress bar */
+.progress-container{
+    width:70%;
+    margin:40px auto;
+    background:#5c6f79;
+    border-radius:20px;
+    height:20px;
+}
+
+.progress-bar{
+    height:20px;
+    border-radius:20px;
+    background:linear-gradient(90deg,#00ff7f,#1e90ff);
+    text-align:center;
+    font-size:12px;
+}
+
+/* Input section */
+.sample-section{
+    margin-top:30px;
+}
+
+.sample-section h2{
+    margin-bottom:20px;
+}
+
+input[type=number]{
+    padding:12px;
+    border-radius:25px;
+    border:none;
+    width:200px;
+    text-align:center;
+    font-size:16px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    border-radius:25px;
+    margin-left:15px;
+    background:linear-gradient(90deg,#00ff7f,#1e90ff);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+/* Turbine container */
+.turbine-container{
+    width:420px;
+}
+
+/* V Shape Layout */
+.turbine-v{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+    justify-items:center;
+}
+
+.center{
+    grid-column:1 / span 2;
+    margin-top:-50px;
+}
+
+/* Turbine animation */
+.blades{
+    transform-origin:50% 50%;
+    animation:spin 3s linear infinite;
+}
+
+@keyframes spin{
+    from{ transform:rotate(0deg); }
+    to{ transform:rotate(360deg); }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="title">🌬 Digital Twin Wind Turbine Prediction System</div>
+
+<div class="main-container">
+
+<!-- Dashboard -->
+<div class="dashboard">
+
+<div class="card-container">
+
+<div class="card">
+<h3>📊 Training Samples</h3>
+<p>{{train_count}}</p>
+</div>
+
+<div class="card">
+<h3>🧪 Testing Samples</h3>
+<p>{{test_count}}</p>
+</div>
+
+<div class="card">
+<h3>🎯 Model Accuracy</h3>
+<p>{{ (r2*100)|round(2) }}%</p>
+</div>
+
+</div>
+
+<div class="progress-container">
+<div class="progress-bar" style="width:{{r2*100}}%">
+{{ (r2*100)|round(1) }}%
+</div>
+</div>
+
+<div class="sample-section">
+<h2>Select Number of Samples</h2>
+
+<form action="/results" method="POST">
+<input type="number" name="n" id="n" value="" min="1" placeholder="Enter number of samples">
+<button type="submit">Show Predictions</button>
+</form>
+
+</div>
+
+</div>
+
+<!-- Turbine Section -->
+<div class="turbine-container">
+
+<div class="turbine-v">
+
+<!-- Top Left Turbine -->
+<svg width="180" height="300" viewBox="0 0 200 350">
+
+<rect x="95" y="120" width="12" height="230" fill="#dfe6e9"/>
+<circle cx="100" cy="120" r="12" fill="#ffffff"/>
+
+<g class="blades">
+<polygon points="100,120 110,0 90,0" fill="#00e5ff"/>
+<polygon points="100,120 200,170 190,185" fill="#00e5ff"/>
+<polygon points="100,120 0,170 10,185" fill="#00e5ff"/>
+</g>
+
+</svg>
+
+<!-- Top Right Turbine -->
+<svg width="180" height="300" viewBox="0 0 200 350">
+
+<rect x="95" y="120" width="12" height="230" fill="#dfe6e9"/>
+<circle cx="100" cy="120" r="12" fill="#ffffff"/>
+
+<g class="blades">
+<polygon points="100,120 110,0 90,0" fill="#1e90ff"/>
+<polygon points="100,120 200,170 190,185" fill="#1e90ff"/>
+<polygon points="100,120 0,170 10,185" fill="#1e90ff"/>
+</g>
+
+</svg>
+
+<!-- Bottom Center Turbine -->
+<div class="center">
+
+<svg width="200" height="330" viewBox="0 0 200 350">
+
+<rect x="95" y="120" width="12" height="230" fill="#dfe6e9"/>
+<circle cx="100" cy="120" r="12" fill="#ffffff"/>
+
+<g class="blades">
+<polygon points="100,120 110,0 90,0" fill="#00ff7f"/>
+<polygon points="100,120 200,170 190,185" fill="#00ff7f"/>
+<polygon points="100,120 0,170 10,185" fill="#00ff7f"/>
+</g>
+
+</svg>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+</html>
